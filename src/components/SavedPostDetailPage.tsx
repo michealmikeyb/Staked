@@ -29,7 +29,7 @@ export default function SavedPostDetailPage({ auth: _auth }: Props) {
   const authorHandle = neutralPost.author.handle;
   const authorName = authorHandle.includes('@') ? authorHandle.split('@')[0] : authorHandle;
   const post = {
-    id: parseInt(neutralPost.id.split('|')[0], 10),
+    id: parseInt(neutralPost.id.split('|')[0], 10), // NaN for Bluesky; neutralId below keeps the real id
     name: neutralPost.title ?? '',
     ap_id: neutralPost.permalink,
     url: neutralPost.externalUrl ?? null,
@@ -73,6 +73,7 @@ export default function SavedPostDetailPage({ auth: _auth }: Props) {
           community={community}
           creator={creator}
           counts={counts}
+          neutralId={neutralPost.id}
         />
       </div>
     </div>

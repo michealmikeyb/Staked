@@ -70,6 +70,17 @@ describe('SavedPage', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/saved/1', { state: { post: savedPost } });
   });
 
+  it('encodes post ids containing path separators so the detail route matches', async () => {
+    const id = 'at://did:plc:abc/app.bsky.feed.post/xyz|bafyrei';
+    renderPage({ savedPosts: [{ ...savedPost, id }] });
+    await waitFor(() => screen.getByText('A Saved Post'));
+    fireEvent.click(screen.getByText('A Saved Post'));
+    expect(mockNavigate).toHaveBeenCalledWith(
+      `/saved/${encodeURIComponent(id)}`,
+      { state: { post: { ...savedPost, id } } },
+    );
+  });
+
   it('shows error message when fetch fails', async () => {
     const backend = createMockBackend({});
     vi.spyOn(backend.feed, 'getSavedPosts').mockRejectedValue(new Error('Network error'));

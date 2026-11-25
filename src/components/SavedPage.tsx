@@ -59,7 +59,7 @@ export default function SavedPage({ auth: _auth }: Props) {
           return (
             <div
               key={post.id}
-              onClick={() => navigate(`/saved/${post.id}`, { state: { post } })}
+              onClick={() => navigate(`/saved/${encodeURIComponent(post.id)}`, { state: { post } })}
               style={{
                 margin: '6px 12px',
                 background: '#1e2128',

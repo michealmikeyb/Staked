@@ -38,10 +38,13 @@ interface Props {
   creator: Creator;
   counts: Counts;
   notifCommentApId?: string;
+  // Backend-native post id; overrides the one derived from the legacy `post.id`/`ap_id`
+  // (which is NaN for Bluesky post ids).
+  neutralId?: string;
 }
 
 export default function PostDetailCard({
-  post, community, creator, counts, notifCommentApId,
+  post, community, creator, counts, notifCommentApId, neutralId,
 }: Props) {
   const backend = useBackend();
   const { settings } = useSettings();
@@ -51,7 +54,7 @@ export default function PostDetailCard({
     const srcInstance = instanceFromActorId(community.actor_id);
     const authorInstance = creator.actor_id ? instanceFromActorId(creator.actor_id) : '';
     return {
-      id: post.ap_id ? `${post.id}|${post.ap_id}` : String(post.id),
+      id: neutralId ?? (post.ap_id ? `${post.id}|${post.ap_id}` : String(post.id)),
       source: {
         id: community.actor_id,
         handle: `${community.name}@${srcInstance}`,
@@ -76,7 +79,7 @@ export default function PostDetailCard({
       counts: { score: counts.score, comments: counts.comments },
       viewer: undefined,
     };
-  }, [post, community, creator, counts]);
+  }, [post, community, creator, counts, neutralId]);
 
   const [allComments, setAllComments] = useState<Comment[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
