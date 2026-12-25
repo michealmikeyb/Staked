@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useBackend } from '../lib/api/context';
 import type { Notification } from '../lib/api/types';
 import MenuDrawer from './MenuDrawer';
+import ReplySheet from './ReplySheet';
 
 function formatTime(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
@@ -42,6 +43,47 @@ export default function InboxPage({ setUnreadCount, unreadCount }: Props) {
   const [items, setItems] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [unreadOnly, setUnreadOnly] = useState(true);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  // Reply state
+  const [replyTarget, setReplyTarget] = useState<Notification | null>(null);
+  const [replyMode, setReplyMode] = useState<'reply' | 'new' | null>(null);
+  const [keyboardOffset, setKeyboardOffset] = useState(0);
+
+  const handleReply = (n?: Notification) => {
+    if (n) {
+      setReplyTarget(n);
+      setReplyMode('reply');
+    } else {
+      setReplyTarget(null);
+      setReplyMode('new');
+    }
+  };
+
+  const handleCloseReply = () => {
+    setReplyTarget(null);
+    setReplyMode(null);
+  };
+
+  const handleReplySubmit = async (content: string) => {
+    if (!replyTarget?.comment) return;
+    await backend.comments.create({
+      postId: replyTarget.post?.id ?? '',
+      parentId: replyTarget.comment.id,
+      body: content,
+    });
+    handleCloseReply();
+  };
+
+  // Handle keyboard offset when ReplySheet is open
+  useEffect(() => {
+    if (!replyMode || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const handler = () => setKeyboardOffset(window.innerHeight - vv.height - vv.offsetTop);
+    vv.addEventListener('resize', handler);
+    handler();
+    return () => { vv.removeEventListener('resize', handler); setKeyboardOffset(0); };
+  }, [replyMode]);
 
   useEffect(() => {
     backend.notifications.unreadCount()
@@ -109,17 +151,14 @@ export default function InboxPage({ setUnreadCount, unreadCount }: Props) {
         {items.map((item) => (
           <div
             key={item.id}
-            onClick={() =>
-              item.post
-                ? navigate(`/inbox/${item.id}`, { state: { notification: item } })
-                : window.open(item.actor.profileUrl, '_blank', 'noopener')
-            }
+            onClick={() => setExpandedId(expandedId === item.id ? null : item.id)}
             style={{
               margin: '6px 12px',
               background: '#1e2128',
               borderRadius: 12,
               padding: '12px 14px',
               cursor: 'pointer',
+              border: expandedId === item.id ? '1px solid #ff6b35' : '1px solid transparent',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
@@ -162,9 +201,52 @@ export default function InboxPage({ setUnreadCount, unreadCount }: Props) {
             }}>
               {bodyText(item)}
             </div>
+            {expandedId === item.id && (
+              <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid #2a2d35' }}>
+                <div style={{
+                  color: '#e0e0e0', fontSize: 13, lineHeight: 1.5,
+                  whiteSpace: 'pre-wrap',
+                  background: '#13151a', borderRadius: 8, padding: 10,
+                }}>
+                  {bodyText(item)}
+                </div>
+                {item.kind === 'reply' && item.comment && (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); handleReply(item); }}
+                    style={{
+                      marginTop: 8,
+                      background: '#ff6b35',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: 16,
+                      padding: '6px 20px',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ↩ Reply
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         ))}
       </div>
+      {replyMode && (
+        <div
+          data-testid="reply-wrapper"
+          style={{ position: 'absolute', left: 0, right: 0, bottom: keyboardOffset }}
+        >
+          <ReplySheet
+            mode={replyMode}
+            target={replyTarget?.comment}
+            initialContent={replyTarget?.comment?.body}
+            onSubmit={handleReplySubmit}
+            onClose={handleCloseReply}
+          />
+        </div>
+      )}
     </div>
   );
 }
