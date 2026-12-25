@@ -101,9 +101,9 @@ export default function PostDetailCard({
     // Import createComment dynamically to avoid circular deps
     const { createComment } = await import('../lib/lemmy');
     const parentId = replyTarget
-      ? await import('../lib/lemmy').then(m =>
-          m.resolveCommentId(auth.instance, auth.token, replyTarget.comment.ap_id).catch(() => null) ?? replyTarget.comment.id
-        )
+      ? (await import('../lib/lemmy').then(m =>
+          m.resolveCommentId(auth.instance, auth.token, replyTarget.comment.ap_id).catch(() => null)
+        ) ?? replyTarget.comment.id ?? undefined)
       : undefined;
     await createComment(auth.instance, auth.token, post.id, content, parentId);
     handleCloseReply();

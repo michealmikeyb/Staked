@@ -350,7 +350,7 @@ export default function PostCardShell({
             localReplies={localReplies}
             auth={auth ?? { instance, token: '', username: '' }}
             opActorId={creator.actor_id ?? undefined}
-            onSetReplyTarget={(cv) => { onReply?.(); }}
+            onSetReplyTarget={(cv) => { onReply?.(cv); }}
             onEdit={(cv) => setSheetState({ mode: 'edit', target: cv })}
             localEdits={localEdits}
             highlightCommentId={highlightCommentId}
