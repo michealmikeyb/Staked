@@ -75,6 +75,9 @@ interface Props {
   blurNsfw?: boolean;
   activeSort?: CommentSortType;
   onSortChange?: (sort: CommentSortType) => void;
+  /** Called when the user taps the "💬 Comment" button (no arg) or a comment's reply button (with CommentView).
+   * If provided, the internal ReplySheet is NOT rendered — the parent owns it. */
+  onReply?: (cv?: CommentView) => void;
 }
 
 const noop = () => {};
@@ -92,6 +95,7 @@ export default function PostCardShell({
   blurNsfw = true,
   activeSort = 'Top',
   onSortChange = noop,
+  onReply,
 }: Props) {
   const navigate = useNavigate();
   const { settings } = useSettings();
@@ -304,7 +308,7 @@ export default function PostCardShell({
             <button
               data-testid="comment-button"
               className={styles.footerAction}
-              onClick={() => setSheetState({ mode: 'new' })}
+              onClick={() => onReply?.() || setSheetState({ mode: 'new' })}
             >
               💬 Comment
             </button>
@@ -346,7 +350,7 @@ export default function PostCardShell({
             localReplies={localReplies}
             auth={auth ?? { instance, token: '', username: '' }}
             opActorId={creator.actor_id ?? undefined}
-            onSetReplyTarget={(cv) => setSheetState({ mode: 'reply', target: cv })}
+            onSetReplyTarget={(cv) => { onReply?.(); }}
             onEdit={(cv) => setSheetState({ mode: 'edit', target: cv })}
             localEdits={localEdits}
             highlightCommentId={highlightCommentId}
