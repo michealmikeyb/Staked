@@ -40,6 +40,9 @@ interface Props {
   onSortChange?: (sort: string) => void;
   onLoadMore?: () => void;
   loadingMore?: boolean;
+  /** Called when the user taps the "💬 Comment" button (no arg) or a comment's reply button (with Comment).
+   * If provided, the internal ReplySheet is NOT rendered — the parent owns it. */
+  onReply?: (cv?: Comment) => void;
 }
 
 const noop = () => {};
@@ -60,6 +63,7 @@ export default function PostCardShell({
   onSortChange = noop,
   onLoadMore,
   loadingMore,
+  onReply,
 }: Props) {
   const navigate = useNavigate();
   const backend = useBackend();
@@ -327,7 +331,7 @@ export default function PostCardShell({
             <button
               data-testid="comment-button"
               className={styles.footerAction}
-              onClick={() => setSheetState({ mode: 'new' })}
+              onClick={() => onReply?.() || setSheetState({ mode: 'new' })}
             >
               💬 Comment
             </button>
@@ -368,7 +372,7 @@ export default function PostCardShell({
             comments={comments}
             localReplies={localReplies}
             opActorId={post.author.profileUrl}
-            onSetReplyTarget={(c) => setSheetState({ mode: 'reply', target: c })}
+            onSetReplyTarget={(c) => { onReply?.(c); }}
             onEdit={(c) => setSheetState({ mode: 'edit', target: c })}
             localEdits={localEdits}
             onReport={isLoggedIn ? handleReport : undefined}
