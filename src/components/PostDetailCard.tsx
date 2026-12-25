@@ -4,6 +4,7 @@ import { instanceFromActorId } from '../lib/urlUtils';
 import { useSettings } from '../lib/SettingsContext';
 import type { Post as NeutralPost, Comment } from '../lib/api/types';
 import PostCardShell from './PostCardShell';
+import ReplySheet from './ReplySheet';
 
 interface Post {
   id: number;
@@ -125,6 +126,45 @@ export default function PostDetailCard({
     }).catch(() => { setLoadingMore(false); });
   }, [nextCursor, loadingMore, neutralPost.id, activeSort, backend]);
 
+  // Reply state
+  const [replyTarget, setReplyTarget] = useState<Comment | null>(null);
+  const [replyMode, setReplyMode] = useState<'reply' | 'new' | null>(null);
+  const [keyboardOffset, setKeyboardOffset] = useState(0);
+
+  const handleReply = (c?: Comment) => {
+    if (c) {
+      setReplyTarget(c);
+      setReplyMode('reply');
+    } else {
+      setReplyTarget(null);
+      setReplyMode('new');
+    }
+  };
+
+  const handleCloseReply = () => {
+    setReplyTarget(null);
+    setReplyMode(null);
+  };
+
+  const handleReplySubmit = async (content: string) => {
+    await backend.comments.create({
+      postId: neutralPost.id,
+      parentId: replyTarget?.id,
+      body: content,
+    });
+    handleCloseReply();
+  };
+
+  // Handle keyboard offset when ReplySheet is open
+  useEffect(() => {
+    if (!replyMode || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const handler = () => setKeyboardOffset(window.innerHeight - vv.height - vv.offsetTop);
+    vv.addEventListener('resize', handler);
+    handler();
+    return () => { vv.removeEventListener('resize', handler); setKeyboardOffset(0); };
+  }, [replyMode]);
+
   const highlightCommentId = useMemo(() => {
     if (!commentsLoaded || !notifCommentApId) return undefined;
     return allComments.find((c) => c.permalink === notifCommentApId)?.id;
@@ -147,7 +187,52 @@ export default function PostDetailCard({
         onSortChange={setActiveSort}
         onLoadMore={nextCursor ? handleLoadMore : undefined}
         loadingMore={loadingMore}
+        onReply={handleReply}
       />
+
+      {/* Reply button at the bottom of the card */}
+      {backend.session?.viewer && (
+        <div style={{ padding: '8px 12px 12px', display: 'flex', justifyContent: 'center' }}>
+          <button
+            data-testid="reply-button"
+            onClick={() => handleReply()}
+            style={{
+              background: 'var(--accent, #ff6b35)',
+              color: '#fff',
+              border: 'none',
+              borderRadius: 20,
+              padding: '8px 28px',
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: 'pointer',
+              boxShadow: '0 2px 8px rgba(255, 107, 53, 0.3)',
+            }}
+          >
+            ↩ Reply
+          </button>
+        </div>
+      )}
+
+      {/* ReplySheet positioned above keyboard */}
+      {backend.session?.viewer && (
+        <div
+          data-testid="reply-wrapper"
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: keyboardOffset,
+            zIndex: 10,
+          }}
+        >
+          <ReplySheet
+            mode={replyMode}
+            target={replyMode !== 'new' ? replyTarget ?? undefined : undefined}
+            onSubmit={handleReplySubmit}
+            onClose={handleCloseReply}
+          />
+        </div>
+      )}
     </div>
   );
 }
