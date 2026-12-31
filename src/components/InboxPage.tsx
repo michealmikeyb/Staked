@@ -230,7 +230,7 @@ export default function InboxPage({ setUnreadCount, unreadCount }: Props) {
                 )}
                 {item.post && (
                   <button
-                    onClick={(e) => { e.stopPropagation(); navigate(`/inbox/${item.id}`); }}
+                    onClick={(e) => { e.stopPropagation(); navigate(`/inbox/${item.id}`, { state: { notification: item } }); }}
                     style={{
                       background: '#2a2d35',
                       color: '#aaa',
