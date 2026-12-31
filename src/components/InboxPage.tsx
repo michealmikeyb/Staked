@@ -214,7 +214,7 @@ export default function InboxPage({ setUnreadCount, unreadCount }: Props) {
                   <button
                     onClick={(e) => { e.stopPropagation(); handleReply(item); }}
                     style={{
-                      marginTop: 8,
+                      marginRight: 8,
                       background: '#ff6b35',
                       color: '#fff',
                       border: 'none',
@@ -226,6 +226,23 @@ export default function InboxPage({ setUnreadCount, unreadCount }: Props) {
                     }}
                   >
                     ↩ Reply
+                  </button>
+                )}
+                {item.post && (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); navigate(`/inbox/${item.id}`); }}
+                    style={{
+                      background: '#2a2d35',
+                      color: '#aaa',
+                      border: 'none',
+                      borderRadius: 16,
+                      padding: '6px 20px',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    View post
                   </button>
                 )}
               </div>

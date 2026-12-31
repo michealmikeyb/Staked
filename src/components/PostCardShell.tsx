@@ -331,7 +331,10 @@ export default function PostCardShell({
             <button
               data-testid="comment-button"
               className={styles.footerAction}
-              onClick={() => onReply?.() || setSheetState({ mode: 'new' })}
+              onClick={() => {
+                if (onReply) onReply();
+                else setSheetState({ mode: 'new' });
+              }}
             >
               💬 Comment
             </button>
