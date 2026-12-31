@@ -2,16 +2,6 @@
 // Used because react-router-dom state can't serialize complex notification objects.
 import type { Notification } from './api/types';
 
-interface SerializedNotification {
-  id: string;
-  kind: string;
-  post?: { id: string; permalink: string; title?: string };
-  comment?: { id: string; permalink: string };
-  actor?: { displayName: string | null; handle: string };
-  receivedAt: string;
-  read: boolean;
-}
-
 let currentNotification: Notification | null = null;
 
 export function setNotificationForView(n: Notification): void {
