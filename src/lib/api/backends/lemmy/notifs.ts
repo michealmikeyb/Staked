@@ -40,5 +40,15 @@ export function createNotificationService(session: Session): NotificationService
         : `${repNext ?? rep}|${menNext ?? men}`;
       return { items, nextCursor };
     },
+    async markRead(notificationId): Promise<void> {
+      if (!token) throw new Error('Mark-read requires login');
+      const [kind, idStr] = notificationId.split('-');
+      const id = parseInt(idStr, 10);
+      if (kind === 'reply') {
+        await client().markCommentReplyAsRead({ comment_reply_id: id, read: true });
+      } else if (kind === 'mention') {
+        await client().markPersonMentionAsRead({ person_mention_id: id, read: true });
+      }
+    },
   };
 }
