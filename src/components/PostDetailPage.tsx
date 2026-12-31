@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, useLocation, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useBackend } from '../lib/api/context';
 import type { Notification, Post as NeutralPost } from '../lib/api/types';
 import { instanceFromActorId } from '../lib/urlUtils';
+import { getNotificationForView } from '../lib/notificationStore';
 import MenuDrawer from './MenuDrawer';
 import PostDetailCard from './PostDetailCard';
 
@@ -16,10 +17,9 @@ interface Props {
 
 export default function PostDetailPage({ setUnreadCount, unreadCount = 0 }: Props) {
   useParams<{ notifId: string }>();
-  const { state } = useLocation();
   const navigate = useNavigate();
   const backend = useBackend();
-  const notification = state?.notification as Notification | undefined;
+  const notification = getNotificationForView() as Notification | undefined;
 
   const [fullPost, setFullPost] = useState<NeutralPost | null>(null);
 
