@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useBackend } from '../lib/api/context';
 import type { Notification, Post as NeutralPost } from '../lib/api/types';
 import { instanceFromActorId } from '../lib/urlUtils';
-import { getNotificationForView } from '../lib/notificationStore';
+import { getNotificationForView, deserializeNotification } from '../lib/notificationStore';
 import MenuDrawer from './MenuDrawer';
 import PostDetailCard from './PostDetailCard';
 
@@ -19,7 +19,18 @@ export default function PostDetailPage({ setUnreadCount, unreadCount = 0 }: Prop
   useParams<{ notifId: string }>();
   const navigate = useNavigate();
   const backend = useBackend();
-  const notification = getNotificationForView() as Notification | undefined;
+  const searchParams = new URLSearchParams(window.location.search);
+  const serialized = searchParams.get('n');
+  let notification: Notification | undefined;
+  if (serialized) {
+    const deserialized = deserializeNotification(serialized);
+    if (deserialized) {
+      notification = deserialized as Notification;
+    }
+  }
+  if (!notification) {
+    notification = getNotificationForView() as Notification | undefined;
+  }
 
   const [fullPost, setFullPost] = useState<NeutralPost | null>(null);
 

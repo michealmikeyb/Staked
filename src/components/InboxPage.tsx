@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useBackend } from '../lib/api/context';
 import type { Notification } from '../lib/api/types';
-import { setNotificationForView } from '../lib/notificationStore';
+import { setNotificationForView, serializeNotification } from '../lib/notificationStore';
 import MenuDrawer from './MenuDrawer';
 import ReplySheet from './ReplySheet';
 
@@ -231,7 +231,7 @@ export default function InboxPage({ setUnreadCount, unreadCount }: Props) {
                 )}
                 {item.post && (
                   <button
-                    onClick={(e) => { e.stopPropagation(); setNotificationForView(item); navigate(`/inbox/${item.id}`); }}
+                    onClick={(e) => { e.stopPropagation(); setNotificationForView(item); navigate(`/inbox/${item.id}?n=${serializeNotification(item)}`); }}
                     style={{
                       background: '#2a2d35',
                       color: '#aaa',
