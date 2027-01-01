@@ -332,7 +332,7 @@ export default function PostCardShell({
               data-testid="comment-button"
               className={styles.footerAction}
               onClick={() => {
-                if (onReply) onReply();
+                if (onReply != null && onReply !== noop) onReply();
                 else setSheetState({ mode: 'new' });
               }}
             >
@@ -375,7 +375,11 @@ export default function PostCardShell({
             comments={comments}
             localReplies={localReplies}
             opActorId={post.author.profileUrl}
-            onSetReplyTarget={(c) => { onReply?.(c); }}
+            onSetReplyTarget={(c) => {
+              const reply = onReply;
+              if (reply != null && reply !== noop) reply(c);
+              else setSheetState({ mode: 'reply', target: c });
+            }}
             onEdit={(c) => setSheetState({ mode: 'edit', target: c })}
             localEdits={localEdits}
             onReport={isLoggedIn ? handleReport : undefined}

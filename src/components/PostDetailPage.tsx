@@ -19,7 +19,10 @@ export default function PostDetailPage({ setUnreadCount, unreadCount = 0 }: Prop
   useParams<{ notifId: string }>();
   const navigate = useNavigate();
   const backend = useBackend();
-  const searchParams = new URLSearchParams(window.location.search);
+  // In hash mode routing, query params are after # so window.location.search is empty.
+  // Parse from the hash portion: e.g. /inbox/reply-123?n=abc → hash="/inbox/reply-123?n=abc"
+  const hashQuery = window.location.hash.split('?')[1] ?? '';
+  const searchParams = new URLSearchParams(hashQuery);
   const serialized = searchParams.get('n');
   let notification: Notification | undefined;
   if (serialized) {
@@ -48,9 +51,13 @@ export default function PostDetailPage({ setUnreadCount, unreadCount = 0 }: Prop
 
   useEffect(() => {
     if (!notification?.post) return;
+    console.log('[PostDetailPage] fetching post:', notification.post.id);
     backend.posts.get(notification.post.id)
-      .then((p) => setFullPost(p))
-      .catch(() => {});
+      .then((p) => {
+        console.log('[PostDetailPage] post loaded, source:', p.source?.handle, 'community:', p.source?.name);
+        setFullPost(p);
+      })
+      .catch((e) => console.log('[PostDetailPage] post fetch error:', e));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

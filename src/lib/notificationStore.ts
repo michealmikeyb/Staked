@@ -18,24 +18,23 @@ export function clearNotificationForView(): void {
 
 /** Serialize the essential fields of a notification to a compact string for URL passing. */
 export function serializeNotification(n: Notification): string {
-  return btoa(
-    JSON.stringify({
-      id: n.id,
-      kind: n.kind,
-      post: n.post ? { id: n.post.id, permalink: n.post.permalink, title: n.post.title } : undefined,
-      comment: n.comment ? { id: n.comment.id, permalink: n.comment.permalink } : undefined,
-      actor: n.actor ? { displayName: n.actor.displayName, handle: n.actor.handle } : undefined,
-      receivedAt: n.receivedAt,
-      read: n.read,
-    })
-  );
+  const json = JSON.stringify({
+    id: n.id,
+    kind: n.kind,
+    post: n.post ? { id: n.post.id, permalink: n.post.permalink, title: n.post.title } : undefined,
+    comment: n.comment ? { id: n.comment.id, permalink: n.comment.permalink } : undefined,
+    actor: n.actor ? { displayName: n.actor.displayName, handle: n.actor.handle } : undefined,
+    receivedAt: n.receivedAt,
+    read: n.read,
+  });
+  return btoa(unescape(encodeURIComponent(json)));
 }
 
 /** Deserialize a notification from a URL-encoded string. */
 export function deserializeNotification(s: string): Partial<Notification> | null {
   try {
-    const obj = JSON.parse(atob(s));
-    return obj;
+    const json = decodeURIComponent(escape(atob(s)));
+    return JSON.parse(json);
   } catch {
     return null;
   }

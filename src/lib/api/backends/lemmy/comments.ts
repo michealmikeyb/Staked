@@ -79,13 +79,17 @@ export function createCommentService(session: Session): CommentService {
       const page = isNaN(parsed) ? 1 : parsed;
       const isFirstPage = page === 1;
 
+      console.log('[comments] list: postId=', postId, 'apId=', apId, 'homeInstance=', homeInstance, 'source=', source, 'sourceHandle=', opts.sourceHandle);
+
       let loaded: CommentView[] = [];
       let cachedHome: CommentView[] | null = null;
 
       // Tier 1 — source instance
       if (source) {
         const srcToken = source.instance === homeInstance ? (token ?? '') : '';
+        console.log('[comments] tier1: instance=', source.instance, 'postId=', source.postId, 'token=', !!srcToken);
         loaded = await fetchRaw(source.instance, srcToken, source.postId, sort, page);
+        console.log('[comments] tier1 result:', loaded.length);
       }
       const tier1Count = loaded.length;
 
@@ -96,13 +100,31 @@ export function createCommentService(session: Session): CommentService {
       // Tier 2 — community instance via resolve_object (anonymous-compatible)
       if (loaded.length === 0 && opts.sourceHandle) {
         const communityInstance = opts.sourceHandle.split('@')[1] ?? '';
+        console.log('[comments] tier2 check: communityInstance=', communityInstance, 'source.instance=', source?.instance, 'skip=', communityInstance === source?.instance);
         if (communityInstance && communityInstance !== source?.instance) {
           const communityLocalId = await resolvePostIdOn(communityInstance, apId);
+          console.log('[comments] tier2 resolvePostIdOn result:', communityLocalId);
           if (communityLocalId != null) {
             tier2Ran = true;
             const communityToken = communityInstance === homeInstance ? (token ?? '') : '';
+            console.log('[comments] tier2: instance=', communityInstance, 'postId=', communityLocalId, 'token=', !!communityToken);
             loaded = await fetchRaw(communityInstance, communityToken, communityLocalId, sort, page);
             tier2Count = loaded.length;
+            console.log('[comments] tier2 result:', loaded.length);
+            // If resolved post is remote on community instance, also try home instance
+            if (tier2Count === 0 && token && communityInstance !== homeInstance) {
+              const homeComments = await fetchRaw(homeInstance, token, localId, sort, page);
+              if (homeComments.length > 0) {
+                loaded = homeComments;
+                tier3Count = homeComments.length;
+              } else if (homeComments.length === 0) {
+                const anonComments = await fetchRaw(homeInstance, '', localId, sort, page);
+                if (anonComments.length > 0) {
+                  loaded = anonComments;
+                  tier3Count = anonComments.length;
+                }
+              }
+            }
           }
         }
       }

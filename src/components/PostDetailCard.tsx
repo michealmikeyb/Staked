@@ -107,7 +107,7 @@ export default function PostDetailCard({
     return () => { cancelled = true; };
   // notifCommentApId intentionally omitted — only used on initial mount
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [neutralPost.id, activeSort]);
+  }, [neutralPost.id, neutralPost.source.handle, activeSort]);
 
   const handleLoadMore = useCallback(() => {
     if (!nextCursor || loadingMore) return;
