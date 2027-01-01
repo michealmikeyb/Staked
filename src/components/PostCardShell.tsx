@@ -397,13 +397,19 @@ export default function PostCardShell({
         </div>
       </div>
 
-      {isLoggedIn && (
+      {isLoggedIn && (() => {
+        const replyKey = sheetState && sheetState.mode !== 'new'
+          ? `shell-${sheetState.target.id}`
+          : sheetState?.mode
+          ? 'shell-new'
+          : 'closed';
+        return (
         <div
           data-testid="reply-wrapper"
           style={{ position: 'absolute', left: 0, right: 0, bottom: keyboardOffset }}
         >
           <ReplySheet
-            key={sheetState && sheetState.mode !== 'new' ? `shell-${sheetState.target.id}` : sheetState?.mode ? 'shell-new' : 'closed'}
+            key={replyKey}
             mode={sheetState?.mode ?? null}
             target={sheetState && sheetState.mode !== 'new' ? sheetState.target : undefined}
             initialContent={initialEditContent}
@@ -411,7 +417,8 @@ export default function PostCardShell({
             onClose={() => setSheetState(null)}
           />
         </div>
-      )}
+        );
+      })()}
       {isLoggedIn && reportTarget && (
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 10 }}>
           <ReportSheet
