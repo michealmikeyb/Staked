@@ -226,6 +226,7 @@ export default function PostDetailCard({
           }}
         >
           <ReplySheet
+            key={replyMode ? `detail-${replyTarget?.id ?? 'new'}` : 'closed'}
             mode={replyMode}
             target={replyMode !== 'new' ? replyTarget ?? undefined : undefined}
             onSubmit={handleReplySubmit}

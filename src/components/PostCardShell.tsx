@@ -403,6 +403,7 @@ export default function PostCardShell({
           style={{ position: 'absolute', left: 0, right: 0, bottom: keyboardOffset }}
         >
           <ReplySheet
+            key={sheetState?.mode ? `shell-${sheetState.target?.id ?? 'new'}` : 'closed'}
             mode={sheetState?.mode ?? null}
             target={sheetState && sheetState.mode !== 'new' ? sheetState.target : undefined}
             initialContent={initialEditContent}

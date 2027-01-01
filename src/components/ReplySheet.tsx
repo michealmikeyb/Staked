@@ -18,7 +18,7 @@ export default function ReplySheet({ mode, target, initialContent, onSubmit, onC
   useEffect(() => {
     setContent(initialContent ?? '');
     setError(null);
-  }, [mode, initialContent]);
+  }, [mode, initialContent, target?.id]);
 
   const handleSend = async () => {
     if (!content.trim()) return;
